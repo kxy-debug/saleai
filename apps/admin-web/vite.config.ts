@@ -1,8 +1,10 @@
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
 
+const BASE = process.env.VITE_PUBLIC_BASE || "/aishop/";
+
 export default defineConfig({
-  base: process.env.VITE_PUBLIC_BASE || "/",
+  base: BASE,
   plugins: [vue()],
   resolve: {
     alias: {
@@ -12,7 +14,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api": "http://127.0.0.1:3000"
+      "/api": "http://127.0.0.1:3000",
+      ...(BASE !== "/" ? { [`${BASE}api`]: "http://127.0.0.1:3000" } : {})
     }
   }
 });

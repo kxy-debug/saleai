@@ -1,7 +1,7 @@
 import axios from "axios";
 import { ElMessage } from "element-plus";
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "/api";
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${import.meta.env.BASE_URL}api`;
 
 export const http = axios.create({ baseURL: apiBaseUrl, timeout: 15000 });
 let lastErrorText = "";

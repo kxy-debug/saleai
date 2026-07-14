@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
-    "build": "vue-tsc -b && VITE_PUBLIC_BASE=/saleai/ VITE_API_BASE_URL=/saleai-api vite build",
+    "build": "vue-tsc -b && VITE_PUBLIC_BASE=/aishop/ VITE_API_BASE_URL=/aishop-api vite build",
     "typecheck": "vue-tsc -b",
     "lint": "eslint \"src/**/*.{ts,vue}\""
   },
