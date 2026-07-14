@@ -1,0 +1,26 @@
+{
+  "name": "haojisong-sales-enablement",
+  "private": true,
+  "version": "0.1.0",
+  "description": "豪急送销售赋能中台 monorepo",
+  "workspaces": [
+    "apps/backend",
+    "apps/admin-web",
+    "apps/mobile-uniapp",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/admin-web",
+    "dev:admin": "npm run dev -w apps/admin-web",
+    "dev:backend": "npm run start:dev -w apps/backend",
+    "dev:mobile": "npm run dev:h5 -w apps/mobile-uniapp",
+    "build": "npm run build -w packages/shared && npm run build -w apps/backend && npm run build -w apps/admin-web && npm run build:h5 -w apps/mobile-uniapp",
+    "lint": "npm run lint -ws --if-present",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "test": "npm run test -ws --if-present"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}

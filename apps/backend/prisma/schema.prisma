@@ -1,0 +1,406 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum DataScope {
+  ALL
+  REGION
+  SELF
+  CHANNEL
+}
+
+enum ChannelType {
+  CORE_PARTNER
+  CITY_PARTNER
+  CITY_SERVICE_PROVIDER
+}
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  AUTO_APPROVED
+}
+
+enum FeedbackStatus {
+  PENDING
+  PROCESSING
+  RESOLVED
+  CLOSED
+}
+
+enum ImportSourceType {
+  EXCEL
+  API
+  MANUAL
+}
+
+model User {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String
+  displayName  String
+  phone        String?
+  status       UserStatus @default(ACTIVE)
+  roleId       String?
+  regionId     String?
+  supervisorId String?
+  channelType  String?
+  remark       String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  role         Role?      @relation(fields: [roleId], references: [id])
+  region       Region?    @relation(fields: [regionId], references: [id])
+}
+
+model Role {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String
+  dataScope   DataScope @default(SELF)
+  permissions Json?
+  users       User[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Region {
+  id        String   @id @default(cuid())
+  name      String
+  parentId  String?
+  level     Int
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FileAsset {
+  id          String   @id @default(cuid())
+  filename    String
+  originalName String
+  mimeType    String
+  size        Int
+  driver      String
+  path        String
+  url         String?
+  createdById String?
+  createdAt   DateTime @default(now())
+}
+
+model ImportLog {
+  id              String   @id @default(cuid())
+  batchId         String
+  sourceType      ImportSourceType
+  sourceSystem    String?
+  operation       String
+  strategy        String?
+  summary         Json?
+  createdCounts   Json?
+  updatedCounts   Json?
+  conflicts       Json?
+  status          String
+  message         String?
+  operatorId      String?
+  createdAt       DateTime @default(now())
+}
+
+model ExternalDataSource {
+  id              String   @id @default(cuid())
+  name            String
+  sourceSystem    String
+  sourceType      String
+  endpoint        String?
+  authConfig      Json?
+  mappingConfig   Json?
+  enabled         Boolean  @default(true)
+  lastSyncAt      DateTime?
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model SyncJob {
+  id              String   @id @default(cuid())
+  dataSourceId    String?
+  sourceSystem    String
+  targetType      String
+  status          String
+  requestSnapshot Json?
+  resultSummary   Json?
+  errorMessage    String?
+  startedAt       DateTime @default(now())
+  finishedAt      DateTime?
+  createdById     String?
+}
+
+model Material {
+  id            String        @id @default(cuid())
+  title         String
+  type          String
+  category      String?
+  tags          Json?
+  visibility    Json?
+  publishStatus PublishStatus @default(DRAFT)
+  fileAssetId   String?
+  createdById   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model DocumentResource {
+  id            String        @id @default(cuid())
+  title         String
+  category      String
+  fileType      String?
+  visibility    Json?
+  version       String?
+  publishStatus PublishStatus @default(DRAFT)
+  fileAssetId   String?
+  downloadable  Boolean       @default(false)
+  previewable   Boolean       @default(false)
+  createdById   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Channel {
+  id             String      @id @default(cuid())
+  name           String
+  type           ChannelType
+  province       String?
+  city           String?
+  ownerBdId      String?
+  contactName    String?
+  contactPhone   String?
+  status         String?
+  sourceType     ImportSourceType @default(MANUAL)
+  sourceSystem   String?
+  externalId     String?
+  rawSnapshot    Json?
+  lastSyncAt     DateTime?
+  syncStatus     String?
+  conflictStatus String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  stores         Store[]
+}
+
+model IntendedChannel {
+  id             String      @id @default(cuid())
+  date           DateTime?
+  salesOwner     String?
+  region         String?
+  province       String?
+  city           String?
+  channelName    String
+  contactName    String?
+  intentLevel    String?
+  followUpStatus String?
+  sourceType     ImportSourceType @default(MANUAL)
+  sourceSystem   String?
+  externalId     String?
+  rawSnapshot    Json?
+  lastSyncAt     DateTime?
+  syncStatus     String?
+  conflictStatus String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model Store {
+  id                    String      @id @default(cuid())
+  name                  String
+  channelId             String?
+  province              String?
+  city                  String?
+  address               String?
+  status                String
+  responsibleBdId       String?
+  setupDocsCompletedAt  DateTime?
+  allDocsCompletedAt    DateTime?
+  remark                String?
+  sourceType            ImportSourceType @default(MANUAL)
+  sourceSystem          String?
+  externalId            String?
+  rawSnapshot           Json?
+  lastSyncAt            DateTime?
+  syncStatus            String?
+  conflictStatus        String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  channel               Channel?    @relation(fields: [channelId], references: [id])
+}
+
+model SalesTarget {
+  id            String   @id @default(cuid())
+  periodType    String
+  periodKey     String
+  targetUserId  String?
+  regionId      String?
+  targetData    Json
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([periodType, periodKey, targetUserId])
+}
+
+model PerformanceSubmission {
+  id          String   @id @default(cuid())
+  periodType  String
+  periodKey   String
+  targetUserId String
+  submitterId String
+  data        Json
+  remark      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PerformanceOperationLog {
+  id             String   @id @default(cuid())
+  operationType  String
+  operatorId     String?
+  periodType     String
+  periodKey      String
+  targetUserId   String
+  previousData   Json?
+  newData        Json?
+  remark         String?
+  ip             String?
+  device         String?
+  createdAt      DateTime @default(now())
+}
+
+model AiConfig {
+  id                String   @id @default(cuid())
+  provider          String
+  model             String
+  baseUrl           String?
+  temperature       Float    @default(0.7)
+  maxTokens         Int      @default(900)
+  autoReview        Boolean  @default(false)
+  firstReviewRequired Boolean @default(true)
+  scheduledAutoGenerate Boolean @default(true)
+  templateFallback  Boolean  @default(true)
+  timeoutMs         Int      @default(30000)
+  retryCount        Int      @default(1)
+  updatedById       String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model PromptTemplate {
+  id            String        @id @default(cuid())
+  name          String
+  scenario      String
+  content       String        @db.Text
+  variableSchema Json?
+  publishStatus PublishStatus @default(DRAFT)
+  createdById   String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model AiGeneration {
+  id           String       @id @default(cuid())
+  scenario     String
+  prompt       String       @db.Text
+  targetAudience String?
+  contentType  String?
+  templateId   String?
+  posterTemplateId String?
+  variables    Json?
+  output       String?      @db.Text
+  outputSource String?
+  provider     String?
+  model        String?
+  risk         Json?
+  reviewMode   String?
+  errorMessage String?      @db.Text
+  reviewStatus ReviewStatus @default(PENDING)
+  createdById  String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model PosterTemplate {
+  id             String        @id @default(cuid())
+  name           String
+  posterType     String
+  previewImageId String?
+  width          Int
+  height         Int
+  variableSchema Json?
+  visibility     Json?
+  publishStatus  PublishStatus @default(DRAFT)
+  createdById    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model GeneratedPoster {
+  id               String       @id @default(cuid())
+  templateId        String
+  templateName      String?
+  title             String
+  content           String?      @db.Text
+  sourceGenerationId String?
+  variables         Json?
+  previewBlocks     Json?
+  status            String?
+  templateImageUrl  String?
+  materialId        String?
+  publishedAt       DateTime?
+  outputFileAssetId String?
+  reviewStatus      ReviewStatus @default(PENDING)
+  createdById       String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+model Feedback {
+  id          String         @id @default(cuid())
+  type        String
+  title       String
+  description String         @db.Text
+  relatedStoreName String?
+  relatedStoreId String?
+  assignedBdId String?
+  status      FeedbackStatus @default(PENDING)
+  createdById String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model OperationLog {
+  id          String   @id @default(cuid())
+  module      String
+  operation   String
+  operatorId  String?
+  targetType  String?
+  targetId    String?
+  beforeData  Json?
+  afterData   Json?
+  remark      String?
+  ip          String?
+  device      String?
+  createdAt   DateTime @default(now())
+}

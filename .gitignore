@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.turbo/
+.repo/
+.DS_Store
+.env
+.env.local
+coverage/
+*.log
+*.tsbuildinfo
+apps/**/dist/
+apps/**/.vite/
+uploads/
+video/
+samplePic/
+
+# 大型培训素材文档（不适合放在代码仓库）
+doc/豪急送训练营素材/
+doc/豪急送销售赋能中台_技术架构与AI开发方案_V1.0.docx
+doc/豪急送销售赋能中台_PRD需求文档_V1.0.docx
+doc/豪急送销售赋能中台_UI方向两版讨论.md
+doc/阶段验收记录_2026-05-28.md
+doc/阶段验收清单.md

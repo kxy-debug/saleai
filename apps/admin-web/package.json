@@ -1,0 +1,29 @@
+{
+  "name": "@haojisong/admin-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vue-tsc -b && VITE_PUBLIC_BASE=/saleai/ VITE_API_BASE_URL=/saleai-api vite build",
+    "typecheck": "vue-tsc -b",
+    "lint": "eslint \"src/**/*.{ts,vue}\""
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.1",
+    "@haojisong/shared": "0.1.0",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "axios": "^1.9.0",
+    "echarts": "^5.6.0",
+    "element-plus": "^2.9.11",
+    "pinia": "^3.0.3",
+    "vite": "^6.3.5",
+    "vue": "^3.5.16",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vue-tsc": "^2.2.10",
+    "eslint": "^9.28.0"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "pages": [
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "工作台"
+      }
+    },
+    {
+      "path": "pages/materials/index",
+      "style": {
+        "navigationBarTitleText": "素材"
+      }
+    },
+    {
+      "path": "pages/stores/index",
+      "style": {
+        "navigationBarTitleText": "门店进度"
+      }
+    },
+    {
+      "path": "pages/performance/index",
+      "style": {
+        "navigationBarTitleText": "绩效填报"
+      }
+    },
+    {
+      "path": "pages/feedback/index",
+      "style": {
+        "navigationBarTitleText": "问题反馈"
+      }
+    }
+  ],
+  "tabBar": {
+    "color": "#6b7280",
+    "selectedColor": "#e60012",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/materials/index",
+        "text": "素材"
+      },
+      {
+        "pagePath": "pages/stores/index",
+        "text": "门店"
+      },
+      {
+        "pagePath": "pages/performance/index",
+        "text": "填报"
+      },
+      {
+        "pagePath": "pages/feedback/index",
+        "text": "反馈"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "豪急送销售赋能",
+    "navigationBarBackgroundColor": "#e60012",
+    "backgroundColor": "#f7f8fb"
+  }
+}
